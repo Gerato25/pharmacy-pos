@@ -742,7 +742,13 @@ function routeApiCall($action, $data, $result) {
         case "file/upload":
             if (isset($_FILES['file'])) {
                 $uploaddir = 'docs';
-                $newpath = $uploaddir . DIRECTORY_SEPARATOR . basename($_FILES['file']['name']);
+                $filename = basename($_FILES['file']['name']);
+                $allowedext = ['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp'];
+                if (!in_array(strtolower(pathinfo($filename, PATHINFO_EXTENSION)), $allowedext, true)) {
+                    $result['error'] = "File type not allowed";
+                    break;
+                }
+                $newpath = $uploaddir . DIRECTORY_SEPARATOR . $filename;
                 if (move_uploaded_file($_FILES['file']['tmp_name'], $_SERVER['DOCUMENT_ROOT'] . $_SERVER['APP_ROOT'] . $newpath) !== false) {
                     $result['data'] = ["path" => "/" . $newpath];
                 } else {
